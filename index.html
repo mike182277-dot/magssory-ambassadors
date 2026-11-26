@@ -123,6 +123,12 @@ textarea{width:100%;border:1.5px solid #dcdcdc;border-radius:14px;padding:12px;m
 .bub small{display:block;color:#bbb;font-size:12px;margin-bottom:3px}
 .site{background:#fafafa;min-height:100%}
 .ok{color:#2d5fff}.bad{color:#b42318}
+.c88{background:#0a0c09;color:#f1f2ed;min-height:100%}.c88top{display:flex;justify-content:space-between;padding:12px 20px;font:300 13px Unbounded,sans-serif;letter-spacing:.06em}.c88top b{font-weight:500;color:#2ea26a}.c88top span+span{font:14px "Golos Text",sans-serif;color:#9aa39c;letter-spacing:0}
+.c88 .cap{color:#2ea26a;margin-top:22px}.c88 p{color:#c9cfc8}.c88 a{color:#5cc28f}
+.mcard{aspect-ratio:1.6;border-radius:20px;background:linear-gradient(135deg,#1c231c,#0d100c 60%);border:1px solid #2a332a;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+.mcard small{letter-spacing:.3em;color:#9aa39c;font-size:11px}.mcard .n{font:300 28px/1.05 Unbounded,sans-serif}.mcard .n em{font-style:normal;color:#d6b46c}.mcard .f{display:flex;justify-content:space-between;color:#d6b46c;letter-spacing:.2em;font-size:11px}
+.c88 .box{background:#121611;border:1px solid #1c231c;border-radius:16px;padding:14px;margin:0 0 10px}.c88 .box b{font-weight:500}.c88 .box span{display:block;color:#9aa39c;font-size:13px}
+.c88 .btn{background:#2ea26a;color:#0a0c09}
 .drawer{display:none}.mob{display:none}
 @media(max-width:960px){
  .wrap{grid-template-columns:minmax(0,1fr);padding:0;gap:0}
@@ -176,7 +182,7 @@ const notes = {
   garage:['Гараж гаджетов','Концепт развития программы: экосистема устройств участника. Купленное подсвечено, недостающее подсказывает следующий шаг. Сетапы под сценарии — стол, машина, поездка.',['вне MVP'],0],
   'setup-page':['Страница сетапа','Концепт: что видит друг, когда участник делится не промокодом, а своим сетапом — набор под сценарий, личный опыт и скидка 10% на весь набор в один клик.',['вне MVP'],0],
   perks:['Витрина привилегий','Концепт: привилегии участников помимо скидки — ранний доступ, гравировка, закрытые встречи.',['вне MVP'],0],
-  club88:['Клуб «88» в кабинете','Концепт: плашка закрытого клуба в кабинете для его участников — персональный менеджер и сервисы клуба. Клуб «88» — отдельный продукт, здесь только вход в него.',['вне MVP'],0],
+  club88:['Клуб «88» в кабинете','Концепт: раздел закрытого клуба Private Club88 в кабинете программы, в оформлении сайта клуба club88.tech. Что такое клуб, персональный менеджер, сервисы. Клуб — отдельный продукт, здесь только вход в него.',['вне MVP'],0],
 };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -334,11 +340,12 @@ garage: () => {
 perks: () => `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ПРИВИЛЕГИИ</p><h1 class="h1">Больше, чем скидка</h1><p class="lead">Привилегии открываются вместе с вашим вкладом в сообщество.</p>
   ${[['Ранний доступ к новинкам','Покупка за 48 часов до старта продаж','Открыто'],['Персональная гравировка','Бесплатное нанесение на один аксессуар в год','Открыто'],['Тест-драйв прототипов','Новые устройства до выпуска в обмен на отзыв','От 3 друзей'],['Закрытые встречи','Товарный комитет и встречи с командой Magssory','От 5 друзей'],['Приоритетная поддержка','Ответ в течение часа, замена без очереди','От 5 друзей']].map((p, i) => `<div class="card ${i < 2 ? '' : ''}" style="display:flex;justify-content:space-between;gap:10px"><div><b>${p[0]}</b><p style="margin:4px 0 0;color:#555;font-size:14px">${p[1]}</p></div><span class="st ${i < 2 ? 'ok' : 'wait'}">${p[2]}</span></div>`).join('')}</div>`,
 
-club88: () => `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ВАШ КАБИНЕТ</p>
-  <div class="card" style="background:#0b0b0c;color:#fff;border-color:#0b0b0c;position:relative;overflow:hidden;padding:22px">${rings.replace('class="rings"','class="rings" style="position:absolute;right:-90px;top:-80px;width:260px;opacity:.6"')}<p class="cap" style="color:#8fa8ff;position:relative">ВЫ УЧАСТНИК</p><div style="font:700 40px/1 Unbounded,sans-serif;position:relative">Клуб 88</div><p style="color:#cfcfcf;position:relative">Закрытый клуб для ценителей технологий. Членский номер № 027</p></div>
-  <h2 class="h2">Ваш персональный менеджер</h2><div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:48px;height:48px;border-radius:50%;background:#161616;color:#fff;display:grid;place-items:center;flex:none">МА</div><div><b>Мария</b><p style="margin:2px 0 0;color:#555">Ответит в течение 15 минут</p></div></div>
-  <button class="btn">Связаться с менеджером</button>
-  <h2 class="h2">Сервисы клуба</h2>${['Настройка и перенос данных между устройствами','Подбор и персонализация подарков','Выезд мастера на дом','Закрытые встречи и товарный комитет'].map(s => `<div class="row"><span>${s}</span><span>›</span></div>`).join('')}</div>`,
+club88: () => `<div class="concept" style="background:#2ea26a;color:#0a0c09">Концепт · вне MVP · оформление сайта клуба</div><div class="c88"><div class="c88top"><span>PRIVATE <b>CLUB88</b></span><span>${esc(S.name)}</span></div><div class="pad">
+  <div class="mcard"><small>MAGSSORY</small><div class="n">PRIVATE<br>CLUB <em>88</em></div><div class="f"><span>MEMBERS ONLY</span><span>№ 027</span></div></div>
+  <p class="cap">ЧТО ТАКОЕ PRIVATE CLUB88</p><p style="margin:0 0 10px">Закрытый клуб ценителей технологий от Magssory: 88 мест в первой волне. Персональный менеджер и команда берут на себя все технические вопросы — ваши и ваших близких.</p><p style="margin:0"><a href="http://club88.tech/">Подробнее: club88.tech →</a></p>
+  <p class="cap">ВАШ ПЕРСОНАЛЬНЫЙ МЕНЕДЖЕР</p><div class="box" style="display:flex;gap:12px;align-items:center"><div style="width:46px;height:46px;border-radius:50%;background:#2ea26a;color:#0a0c09;display:grid;place-items:center;font-weight:600;flex:none">МА</div><div><b>Мария</b><span>Отвечает в течение 15 минут</span></div></div><button class="btn">Связаться с менеджером</button>
+  <p class="cap">СЕРВИСЫ КЛУБА</p>${[['Подобрать и купить','Любые бренды, заказ одним звонком'],['Переезд на новое устройство','Данные и настройки не потеряются'],['Сервисы, подписки, платежи','Установим, настроим, оплатим'],['Связь и цифровая безопасность','Дома, в офисе и в поездках'],['Подарки с нанесением','Напомним о дате и соберем набор']].map(x => `<div class="box"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}
+  <p style="font-size:13px;color:#9aa39c;margin-top:16px">Клуб — отдельный сервис Magssory. Участник клуба видит этот раздел в кабинете программы; остальным показывается приглашение оставить заявку.</p></div></div>`,
 };
 
 const cases = {
@@ -363,7 +370,7 @@ function renderMap() {
   const n = notes[S.cur] || ['', ''];
   m.innerHTML = `<p class="brand">MAGSSORY</p><small>Кликабельный прототип MVP · «${NAME}» · Этап 2, договор № 26/019-Д</small><div class="mob"><p style="margin:0 0 4px"><b>${n[0]}</b></p><p style="margin:0;color:var(--mute);font-size:14px">${n[1]}</p>${controls()}</div>` +
     screens.map(g => `<p class="grp">${g[0]}</p><nav class="map">${g[1].map(s => `<a href="#${s[0]}" class="${S.cur === s[0] ? 'on' : ''}"><i>${s[1]}</i>${s[2]}</a>`).join('')}</nav>`).join('') +
-    `<p class="grp">Сценарии</p><nav class="map"><a href="#landing"><i>▶</i>Участник: вступление и кабинет</a><a href="#invite"><i>▶</i>Друг: ссылка, покупка, SMS</a></nav>`;
+    `<p class="grp">Сценарии</p><nav class="map"><a href="#landing"><i>▶</i>Участник: вступление и кабинет</a><a href="#invite"><i>▶</i>Друг: ссылка, покупка, SMS</a></nav><p class="grp">Другие версии</p><nav class="map"><a href="desktop.html" data-ext><i>▭</i>Версия для компьютера</a></nav>`;
 }
 function controls() {
   let ctl = '';
