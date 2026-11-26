@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magssory · Прототип MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="qrcode.js"></script>
+<style>
+/* VOICE: shipped product, calm and premium, the brand's own black, white and neon blue
+   IDEA: a phone on a review table, with the screen map at left and the spec card at right
+   PICTURE: the live mobile prototype itself, centred
+   COLOUR and TYPE: Magssory black #161616, white, blue neon #2d5fff, light chrome #dcdcdc; Unbounded (wide) + Golos Text
+   LAYOUT: three columns on desktop, phone full-screen with a map drawer below 960px */
+:root{color-scheme:light dark;--bg:light-dark(#ececec,#0d0d0f);--panel:light-dark(#fff,#18181b);--ink:light-dark(#161616,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9aa0);--line:light-dark(#dcdcdc,#2a2a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit}
+.wrap{display:grid;grid-template-columns:260px minmax(0,420px) 300px;gap:28px;justify-content:center;padding:28px 20px;align-items:start}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+.brand{font:700 15px/1 Unbounded,sans-serif;letter-spacing:.04em;margin:0 0 4px}
+.side small{color:var(--mute);display:block;margin-bottom:14px}
+.grp{font-size:12px;color:var(--mute);margin:14px 0 6px}
+.map a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;color:inherit;text-decoration:none;font-size:14px}
+.map a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.map a.on{background:#2d5fff;color:#fff}
+.map a i{font-style:normal;font-size:11px;opacity:.6;width:28px;flex:none}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,#2d5fff 14%,transparent);color:#2d5fff;margin:0 4px 4px 0}
+.tag.c{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.note h3{font:700 16px/1.25 Unbounded,sans-serif;margin:0 0 8px}
+.note p{margin:0 0 12px;color:var(--mute)}
+.ctl{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:none;color:inherit;border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* phone */
+.phone{width:100%;max-width:400px;height:820px;margin:0 auto;border-radius:44px;background:#161616;padding:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+.scr{position:relative;height:100%;border-radius:34px;overflow:hidden;background:#fff;color:#161616;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:13px;font-weight:600;flex:none}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-size:14px;position:sticky;top:0;background:#fff;z-index:2}
+.logo{font:700 14px/1 Unbounded,sans-serif;letter-spacing:.06em}
+.back{background:none;border:0;padding:6px 0;cursor:pointer;color:#161616}
+.pad{padding:6px 20px 28px}
+.h1{font:700 26px/1.12 Unbounded,sans-serif;margin:8px 0 10px;text-wrap:balance}
+.h2{font:700 18px/1.2 Unbounded,sans-serif;margin:24px 0 10px}
+.lead{color:#555;margin:0 0 18px}
+.cap{font-size:11px;letter-spacing:.06em;color:#777;margin:0 0 6px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 18px;background:#161616;color:#fff;font-weight:600;cursor:pointer;min-height:52px;text-align:center}
+.btn.blue{background:#2d5fff}.btn.ghost{background:#fff;color:#161616;border:1.5px solid #161616}
+.btn.white{background:#fff;color:#161616}
+.btn:disabled{background:#dcdcdc;color:#888;cursor:not-allowed}
+.btn+.btn{margin-top:10px}
+.hint{font-size:13px;color:#777;margin:8px 0 0;text-align:center}
+.link{background:none;border:0;color:#2d5fff;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.card{border:1px solid #dcdcdc;border-radius:18px;padding:16px;margin:0 0 12px}
+.dark{background:#161616;color:#fff;border-color:#161616}
+.dark .cap{color:#aaa}
+.code{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 20px/1 Unbounded,sans-serif;letter-spacing:.04em}
+.code button{font:500 14px "Golos Text",sans-serif;background:none;border:0;color:#2d5fff;cursor:pointer;padding:8px 0}
+.dark .code button{color:#8fa8ff}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 4px}
+.steps div{border-radius:12px;padding:8px;text-align:center;background:#f3f3f3;font-size:12px;color:#777}
+.steps b{display:block;font:700 17px/1.2 Unbounded,sans-serif;color:#161616}
+.steps .got{background:#2d5fff;color:#dfe6ff}.steps .got b{color:#fff}
+.dark .steps div{background:#262626;color:#999}.dark .steps b{color:#fff}.dark .steps .got{background:#2d5fff;color:#dfe6ff}
+.big{font:700 54px/1 Unbounded,sans-serif;margin:6px 0}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.cnt button{border:1px solid #dcdcdc;border-radius:16px;background:#fff;text-align:left;padding:14px;cursor:pointer;color:#161616}
+.cnt b{display:block;font:700 26px/1.1 Unbounded,sans-serif}
+.cnt span{font-size:13px;color:#777}
+.field{display:block;margin:0 0 14px}
+.field span{font-size:13px;color:#555;display:block;margin-bottom:6px}
+.field input{width:100%;border:1.5px solid #dcdcdc;border-radius:14px;padding:14px;font-size:16px;color:#161616;background:#fff}
+.field input:focus,textarea:focus{outline:none;border-color:#2d5fff}
+.otp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.otp input{text-align:center;font:700 24px Unbounded,sans-serif;border:1.5px solid #dcdcdc;border-radius:14px;padding:14px 0;width:100%;color:#161616;background:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#161616}
+.bar{display:flex;gap:4px;margin:4px 0 14px}.bar i{flex:1;height:3px;border-radius:2px;background:#dcdcdc}.bar i.on{background:#161616}
+.num{display:flex;gap:12px;margin:0 0 12px}.num b{flex:none;width:26px;height:26px;border-radius:50%;background:#161616;color:#fff;display:grid;place-items:center;font-size:13px}
+.faq details{border-bottom:1px solid #eee;padding:12px 0}.faq summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between}
+.faq summary::after{content:"+";font-size:20px;line-height:1}.faq details[open] summary::after{content:"–"}
+.faq p{margin:8px 0 0;color:#555;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}.row>div{flex:1}.nw{white-space:nowrap}
+.st{font-size:12px;padding:3px 9px;border-radius:99px;white-space:nowrap;align-self:flex-start;flex:none}
+.st.ok{background:#e6ecff;color:#2d5fff}.st.wait{background:#f3f3f3;color:#555}.st.no{background:#fde8e8;color:#b42318}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.tabs button{border:1px solid #dcdcdc;background:#fff;border-radius:99px;padding:7px 12px;cursor:pointer;font-size:13px;color:#161616}.tabs .on{background:#161616;color:#fff;border-color:#161616}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:5;animation:fade .2s}
+.sheet>div{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 20px 26px;max-height:90%;overflow:auto;animation:up .25s}
+@keyframes up{from{transform:translateY(40px)}}@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet>div{animation:none}}
+textarea{width:100%;border:1.5px solid #dcdcdc;border-radius:14px;padding:12px;min-height:96px;resize:none;color:#161616;background:#fff;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.two .btn{margin:0;font-size:14px;padding:12px 8px}
+.qr{display:grid;place-items:center;margin:16px auto;width:230px;height:230px;border-radius:20px;background:#fff;border:1px solid #dcdcdc}
+.qr svg,.qr img{width:200px;height:200px}
+.prod{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod div{font-size:13px}.prod svg{width:100%;height:auto;border-radius:14px;background:#f3f3f3;display:block;margin-bottom:6px}
+.old{color:#999;text-decoration:line-through;margin-right:6px}
+.toast{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:#161616;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;white-space:nowrap}
+.hero{position:relative;background:#161616;color:#fff;border-radius:24px;padding:22px 20px 24px;overflow:hidden;margin:0 0 20px}
+.hero svg.rings{position:absolute;right:-70px;top:-60px;width:240px;opacity:.9}
+.hero .h1{position:relative;color:#fff}.hero p{position:relative;color:#cfcfcf}
+.concept{background:#2d5fff;color:#fff;font-size:12px;text-align:center;padding:6px;flex:none}
+.lock{background:linear-gradient(#22252d,#0f1013);color:#fff;height:100%;padding:40px 18px}
+.lock .t{font:500 64px/1 "Golos Text",sans-serif;text-align:center}.lock .d{text-align:center;color:#bbb;margin-bottom:30px}
+.bub{background:rgba(255,255,255,.14);border-radius:18px;padding:12px 14px;margin:0 0 10px;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)}
+.bub small{display:block;color:#bbb;font-size:12px;margin-bottom:3px}
+.site{background:#fafafa;min-height:100%}
+.ok{color:#2d5fff}.bad{color:#b42318}
+.drawer{display:none}.mob{display:none}
+@media(max-width:960px){
+ .wrap{grid-template-columns:minmax(0,1fr);padding:0;gap:0}
+ .side{display:none}
+ .phone{max-width:none;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+ .scr{border-radius:0}.sb{display:none}
+ .drawer{display:block;position:fixed;right:14px;bottom:14px;z-index:20}
+ .drawer>button{background:#2d5fff;color:#fff;border:0;border-radius:99px;padding:12px 16px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.25);min-height:44px}
+ .side.open{display:block;position:fixed;inset:0;z-index:19;border-radius:0;max-height:none;top:0;padding-bottom:80px}
+ .mob{display:block}.view>.pad,.view>.site>.pad{padding-bottom:84px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side" id="map"></aside>
+  <div class="phone"><div class="scr" id="scr"></div></div>
+  <aside class="side note" id="note"></aside>
+</div>
+<div class="drawer"><button id="drawerBtn">Карта экранов</button></div>
+
+<script>
+{
+const NAME = 'Друзья Magssory';          // название программы в интерфейсе — меняется здесь
+const DOMAIN = 'friends.magssory.com';
+const FCODE = 'SETUP-4471', PCODE = 'MY-K7P3QX', USER = 'Андрей';
+const LV = [0, 10, 15, 20];
+const S = { lv: 2, cart: 'ok', name: USER, rules: false, tab: 'all', sheet: null, cur: 'landing' };
+
+const screens = [
+  ['Участник', [['landing','L1','Страница программы'],['join-phone','J1','Вступление: телефон'],['join-code','J2','Вступление: код из SMS'],['join-name','J3','Вступление: имя и согласия'],['welcome','J4','Промокод получен'],['cab','C1','Кабинет'],['share','C3','Поделиться'],['qr','C4','QR-код'],['friends','C5','Покупки друзей'],['history','C6','История скидки'],['profile','C7','Профиль']]],
+  ['Друг', [['invite','F2','Страница приглашения'],['cart','F3','Корзина magssory.com'],['paid','F3+','Заказ оплачен'],['sms','F4','SMS после доставки']]],
+  ['Вне MVP · концепты', [['garage','К1','Гараж гаджетов'],['perks','К2','Витрина привилегий'],['club88','К3','Клуб «88» в кабинете']]],
+];
+const notes = {
+  landing:['Страница программы','Лендинг для всех покупателей: зачем вступать, как растет скидка, анонс «Гаража гаджетов», ответы на вопросы. Сюда ведут SMS после доставки, меню сайта и ссылки из соцсетей.',['FR-PAGE-01','FR-PAGE-03'],1],
+  'join-phone':['Вступление · шаг 1','Только номер телефона: по нему участник входит в кабинет без пароля. Тот же экран — вход для тех, кто уже в программе.',['FR-AUTH-01','FR-JOIN-01'],1],
+  'join-code':['Вступление · шаг 2','Код из 4 цифр. В прототипе подходит любой. Повторная отправка через 60 секунд, после 5 ошибок — пауза 15 минут.',['FR-AUTH-01'],1],
+  'join-name':['Вступление · шаг 3','Имя видит друг на странице приглашения. Кнопка активна только после согласия с правилами и на обработку данных; рассылки — по желанию.',['FR-JOIN-01','FR-AUTH-05'],1],
+  welcome:['Промокод получен','Сразу после вступления — промокод для друзей и два способа поделиться. Личный промокод появится, когда первый друг купит.',['FR-JOIN-01','FR-CODE-01'],1],
+  cab:['Кабинет участника','Главный экран. Уровень скидки, промокод для друзей, счетчики. При скидке выше 0% появляется личный промокод и кнопка «Использовать скидку на сайте». Переключите уровень на панели справа.',['FR-CAB-01','FR-CAB-02','FR-CAB-03','FR-CAB-08'],1],
+  share:['Поделиться','Готовый текст, который можно изменить, и системное меню телефона: Max, Telegram, WhatsApp, SMS. На компьютере — копирование ссылки.',['FR-CAB-02','FR-CODE-02'],1],
+  qr:['QR-код','Для встречи вживую: друг наводит камеру и попадает на страницу приглашения. Код можно и продиктовать.',['FR-CODE-03'],1],
+  friends:['Покупки друзей','Статус каждой покупки и понятная причина, если она не засчитана. Без имен, товаров и сумм — это данные друга.',['FR-CAB-04'],1],
+  history:['История скидки','Каждое изменение уровня с причиной — участник видит, почему скидка такая.',['FR-CAB-05'],1],
+  profile:['Профиль','Имя, почта, видимость имени для друзей, согласие на рассылки, выход из программы с подтверждением.',['FR-AUTH-05','FR-AUTH-06'],1],
+  invite:['Страница приглашения','Что видит друг по ссылке или QR: кто рекомендует, скидка 10% на первый заказ, популярные товары. Скидка подставится в корзину сама.',['FR-LAND-01','FR-LAND-02','FR-LAND-03','FR-LAND-04'],1],
+  cart:['Корзина сайта','Это стандартная корзина magssory.com — ее не перерисовываем, меняются только тексты под полем промокода. Выберите случай на панели справа.',['INT-13','BR-11','BR-12'],1],
+  paid:['Заказ оплачен','Покупка друга появится у участника со статусом «Ждет», на следующий день уровень вырастет. Если оплатил сам участник личным промокодом — начнется новый цикл.',['FR-LVL-01','FR-LVL-02','FR-LVL-04'],1],
+  sms:['SMS после доставки','Каждый новый покупатель сайта, в том числе друг, получает приглашение в программу после доставки первого заказа. Нажмите на SMS.',['FR-JOIN-02','FR-NTF-10'],1],
+  garage:['Гараж гаджетов','Концепт развития программы: устройства участника и его сетапы — наборы под жизненные сценарии, которыми можно поделиться вместо промокода.',['вне MVP'],0],
+  perks:['Витрина привилегий','Концепт: привилегии участников помимо скидки — ранний доступ, гравировка, закрытые встречи.',['вне MVP'],0],
+  club88:['Клуб «88» в кабинете','Концепт: плашка закрытого клуба в кабинете для его участников — персональный менеджер и сервисы клуба. Клуб «88» — отдельный продукт, здесь только вход в него.',['вне MVP'],0],
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lv = () => LV[S.lv];
+const scr = document.getElementById('scr');
+const rings = `<svg class="rings" viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="96" stroke="#2d5fff" stroke-width="1.2"/><circle cx="100" cy="100" r="74" stroke="#2d5fff" stroke-opacity=".7"/><circle cx="100" cy="100" r="52" stroke="#2d5fff" stroke-opacity=".5"/><circle cx="100" cy="100" r="30" fill="#2d5fff"/></svg>`;
+const top = (back, right = '') => `<div class="top">${back ? `<button class="back" data-go="${back}">← Назад</button>` : `<span class="logo">MAGSSORY</span>`}${back ? '<span class="logo">MAGSSORY</span>' : ''}<span>${right}</span></div>`;
+const steps = l => `<div class="steps">${[1,2,3].map(i => `<div class="${l >= i ? 'got' : ''}">${i} ${i === 1 ? 'друг' : 'друга'}<b>${LV[i]}%</b></div>`).join('')}</div>`;
+const bar = n => `<div class="bar">${[1,2,3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+const pic = (k) => {
+  const p = { puck:'<circle cx="60" cy="50" r="26" fill="#161616"/><circle cx="60" cy="50" r="14" fill="none" stroke="#2d5fff" stroke-width="3"/>',
+    stand:'<rect x="40" y="18" width="40" height="52" rx="8" fill="#161616"/><circle cx="60" cy="40" r="10" fill="none" stroke="#2d5fff" stroke-width="3"/><rect x="34" y="72" width="52" height="8" rx="4" fill="#9a9a9a"/>',
+    card:'<rect x="32" y="22" width="56" height="40" rx="8" fill="#161616"/><rect x="40" y="30" width="22" height="4" rx="2" fill="#2d5fff"/>',
+    car:'<rect x="44" y="20" width="32" height="44" rx="7" fill="#161616"/><path d="M60 64v14M48 80h24" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round"/>' }[k];
+  return `<svg viewBox="0 0 120 96">${p}</svg>`;
+};
+const goods = [['puck','Зарядка Qi2 MagSafe',3990],['stand','Станция 3 в 1 Qi2',7990],['card','Кардхолдер Find My',5490],['car','Автодержатель Qi2',4990]];
+const rub = n => n.toLocaleString('ru-RU') + ' ₽';
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+
+const V = {
+landing: () => `${top('', '<button class="link" data-go="join-phone">Войти</button>')}<div class="pad">
+  <div class="hero">${rings}<p class="cap" style="color:#8fa8ff;position:relative">${NAME.toUpperCase()}</p><h1 class="h1">Рекомендуйте Magssory друзьям и собирайте экосистему выгоднее</h1><p>Друзьям — 10% на первый заказ. Вам — до 20% на следующий.</p></div>
+  <button class="btn" data-go="join-phone">Вступить</button><p class="hint">Займет минуту, нужен только номер телефона</p>
+  <h2 class="h2" id="how">Как это работает</h2>
+  <div class="num"><b>1</b><div>Вступите в программу и получите промокод для друзей.</div></div>
+  <div class="num"><b>2</b><div>Поделитесь им — ссылкой, QR-кодом или просто продиктуйте.</div></div>
+  <div class="num"><b>3</b><div>Друг получает 10% на первую покупку, а ваша скидка на следующий заказ растет на ступень.</div></div>
+  <h2 class="h2">Скидка растет с каждым другом</h2>${steps(0)}
+  <p class="hint" style="text-align:left">Скидка действует год на заказ от 3 000 ₽ на magssory.com. Использовали — копите заново, промокоды остаются прежними.</p>
+  <div class="card dark" style="margin-top:20px"><p class="cap">СКОРО</p><b style="font-family:Unbounded;font-size:17px">«Гараж гаджетов»</b><p style="color:#cfcfcf;margin:8px 0 0">Место, где вы соберете экосистему аксессуаров Magssory под свои сценарии. Ключи получат только участники программы.</p></div>
+  <h2 class="h2">Частые вопросы</h2><div class="faq">
+  <details><summary>Купил на маркетплейсе — можно вступить?</summary><p>Да. Вступить может любой, а скидки действуют на заказы на magssory.com.</p></details>
+  <details><summary>Когда вырастет моя скидка?</summary><p>На следующий день после того, как друг оплатит первый заказ по вашему промокоду.</p></details>
+  <details><summary>Как использовать свою скидку?</summary><p>В кабинете нажмите «Использовать скидку на сайте» — личный промокод подставится в корзину сам.</p></details>
+  <details><summary>Что будет, если друг вернет заказ?</summary><p>Если возврат в течение 14 дней после получения, покупка не засчитается и скидка снизится на ступень.</p></details></div></div>`,
+
+'join-phone': () => `${top('landing')}<div class="pad">${bar(1)}<p class="cap">ШАГ 1 ИЗ 3</p><h1 class="h1">Вступление в программу</h1><p class="lead">Введите номер — пришлем код в SMS. По этому номеру вы будете входить в кабинет.</p>
+  <label class="field"><span>Номер телефона</span><input id="ph" inputmode="tel" value="+7 916 123-45-12"></label><button class="btn" data-go="join-code">Получить код</button><p class="hint">Уже в программе? Введите тот же номер — откроем кабинет.</p></div>`,
+
+'join-code': () => `${top('join-phone')}<div class="pad">${bar(2)}<p class="cap">ШАГ 2 ИЗ 3</p><h1 class="h1">Введите код из SMS</h1><p class="lead">Отправили на +7 916 ***-**-12</p>
+  <div class="otp">${[0,1,2,3].map(i => `<input inputmode="numeric" maxlength="1" data-otp="${i}" aria-label="Цифра ${i + 1}">`).join('')}</div>
+  <p class="hint" style="text-align:left">В прототипе подойдет любой код. Как только введете четыре цифры, перейдем дальше.</p><p class="hint" style="text-align:left" id="tm">Отправить код снова через 0:42</p><button class="link" data-go="join-phone">Изменить номер</button></div>`,
+
+'join-name': () => `${top('join-code')}<div class="pad">${bar(3)}<p class="cap">ШАГ 3 ИЗ 3</p><h1 class="h1">Как вас представить друзьям?</h1><p class="lead">Друг увидит: «${esc(S.name)} рекомендует Magssory» — и поймет, что ссылка от вас.</p>
+  <label class="field"><span>Имя</span><input id="nm" value="${esc(S.name)}"></label>
+  <label class="chk"><input type="checkbox" id="rules" ${S.rules ? 'checked' : ''}><span>Принимаю <u>правила программы</u> и даю <u>согласие на обработку персональных данных</u></span></label>
+  <label class="chk"><input type="checkbox"><span>Хочу получать новости, новинки и закрытые предложения Magssory (по желанию)</span></label>
+  <button class="btn" id="joinBtn" data-go="welcome" ${S.rules ? '' : 'disabled'}>Вступить</button><p class="hint">Кнопка станет активной, когда отмечена первая галочка.</p></div>`,
+
+welcome: () => `<div class="top"><span class="logo">MAGSSORY</span><span></span></div><div class="pad"><h1 class="h1">${esc(S.name)}, вы в программе «${NAME}»</h1>
+  <div class="card"><p class="cap">ВАШ ПРОМОКОД ДЛЯ ДРУЗЕЙ</p><div class="code">${FCODE}<button data-copy="${FCODE}">Скопировать</button></div><p class="hint" style="text-align:left">Друзьям он дает 10% на первый заказ на magssory.com</p></div>
+  <button class="btn" data-sheet="share">Отправить промокод другу</button><button class="btn ghost" data-go="qr">Показать QR-код при встрече</button>
+  <p class="hint">Ваша скидка появится, когда первый друг купит: 10% за первого, 15% за второго, 20% за третьего.</p>
+  <button class="btn white" data-go="cab" data-lv="0" style="color:#2d5fff;text-decoration:underline">Перейти в личный кабинет</button></div>`,
+
+cab: () => {
+  const l = lv(), n = S.lv, cnt = [[0,0],[6,1],[12,2],[19,3]][n];
+  const next = n === 0 ? 'Поделитесь промокодом — скидка появится, когда первый друг купит.' : n === 3 ? 'Скидка максимальная. Используйте ее — и следующие друзья начнут новый цикл.' : `Еще один друг — и скидка вырастет до ${LV[n + 1]}%.`;
+  return `<div class="top"><span class="logo">MAGSSORY</span><button class="link" style="color:#161616" data-go="profile">${esc(S.name)}</button></div><div class="pad">
+  <div class="card ${n ? 'dark' : ''}"><p class="cap">ВАША СКИДКА НА СЛЕДУЮЩИЙ ЗАКАЗ</p><div class="big">${l}%</div><p style="margin:0;${n ? 'color:#cfcfcf' : 'color:#555'}">${n ? 'Действует до 12.11.2027 на заказ <span class="nw">от 3 000 ₽</span>' : ''}</p>${steps(n)}<p style="margin:8px 0 0;font-size:14px;${n ? 'color:#cfcfcf' : 'color:#555'}">${next}</p>
+  ${n ? `<div style="border-top:1px solid #333;margin-top:14px;padding-top:14px"><p class="cap">ВАШ ЛИЧНЫЙ ПРОМОКОД</p><div class="code">${PCODE}<button data-copy="${PCODE}">Скопировать</button></div><p style="font-size:13px;color:#aaa;margin:6px 0 14px">Только для ваших заказов. Друзьям отправляйте промокод для друзей.</p><button class="btn white" data-go="cart" data-cart="owner">Использовать скидку на сайте</button><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Откроем magssory.com — скидка применится в корзине сама</p></div>` : ''}</div>
+  <p class="cap" style="margin-top:20px">ВАШ ПРОМОКОД ДЛЯ ДРУЗЕЙ</p><div class="card"><div class="code">${FCODE}<button data-copy="${FCODE}">Скопировать</button></div></div>
+  <button class="btn" data-sheet="share">Отправить промокод другу</button><button class="btn ghost" data-go="qr">Показать QR-код</button>
+  <div class="cnt"><button data-go="friends"><b>${cnt[0]}</b><span>переходов по ссылке</span></button><button data-go="friends"><b>${cnt[1]}</b><span>${cnt[1] === 1 ? 'друг купил' : 'друзей купили'}</span></button></div>
+  <p style="font-size:14px"><button class="link" data-go="friends">Покупки друзей</button> · <button class="link" data-go="history">История скидки</button></p>
+  <p style="font-size:14px"><button class="link" data-go="landing">Как работает программа</button> · <button class="link" data-toast="Откроется канал поддержки Magssory">Написать в поддержку</button></p></div>`;
+},
+
+qr: () => `${top('cab')}<div class="pad" style="text-align:center"><h1 class="h1">Пусть друг наведет камеру телефона</h1><p class="lead">Откроется страница с вашей рекомендацией и скидкой 10%</p><div class="qr" id="qrbox"></div><p class="hint">${DOMAIN}/r/${FCODE}</p><p style="font-weight:600;margin:14px 0 2px">${esc(S.name)} рекомендует Magssory</p><div class="code" style="justify-content:center">${FCODE}</div><p class="hint">Промокод можно продиктовать — друг введет его в корзине на magssory.com</p><button class="btn ghost" style="margin-top:16px" data-toast="Картинка с QR-кодом сохранится в галерею">Сохранить картинку с QR-кодом</button><button class="btn" data-go="invite">Что увидит друг →</button></div>`,
+
+friends: () => {
+  const all = [['Покупатель 4','wait','Ждет','Заказ оплачен 24 ноября. Засчитаем завтра — и ваша скидка вырастет.'],['Покупатель 3','no','Не засчитано','Этот покупатель уже заказывал на magssory.com раньше. Скидка работает только для новых покупателей.'],['Покупатель 2','ok','Засчитано','20 ноября · ваша скидка выросла до 15%'],['Покупатель 1','ok','Засчитано','12 ноября · ваша скидка выросла до 10%']];
+  const f = { all: all, wait: all.filter(x => x[1] === 'wait'), ok: all.filter(x => x[1] === 'ok'), no: all.filter(x => x[1] === 'no') };
+  const t = [['all','Все'],['wait','Ждут'],['ok','Засчитаны'],['no','Не засчитаны']];
+  return `${top('cab')}<div class="pad"><h1 class="h1">Кто купил по вашему промокоду</h1><p class="lead">Мы не показываем имена, товары и суммы покупок ваших друзей.</p>
+  <div class="tabs">${t.map(x => `<button class="${S.tab === x[0] ? 'on' : ''}" data-tab="${x[0]}">${x[1]} · ${f[x[0]].length}</button>`).join('')}</div>
+  ${f[S.tab].map(x => `<div class="row"><div><b>${x[0]}</b><p style="margin:4px 0 0;font-size:14px;color:#555">${x[3]}</p>${x[1] === 'no' ? '<button class="link" style="font-size:14px" data-toast="Откроется канал поддержки Magssory">Написать в поддержку</button>' : ''}</div><span class="st ${x[1]}">${x[2]}</span></div>`).join('')}
+  <p class="hint" style="text-align:left;margin-top:14px">Если друг вернет заказ в течение 14 дней после получения, покупка не засчитается и скидка снизится на ступень.</p></div>`;
+},
+
+history: () => `${top('cab')}<div class="pad"><h1 class="h1">Как менялась ваша скидка</h1><p class="cap" style="margin-top:14px">СЕЙЧАС КОПИТСЯ</p>
+  ${[['20 ноября','Засчитана покупка друга','15%'],['12 ноября','Засчитана покупка друга','10%'],['3 ноября','Вы использовали скидку — копите заново','0%']].map(x => `<div class="row"><div><b>${x[0]}</b><p style="margin:2px 0 0;font-size:14px;color:#555">${x[1]}</p></div><b>${x[2]}</b></div>`).join('')}
+  <p class="cap" style="margin-top:20px">ПРОШЛЫЕ ЦИКЛЫ</p><div class="row"><div><b>Сентябрь — октябрь</b><p style="margin:2px 0 0;font-size:14px;color:#555">Скидка 20% использована 3 ноября</p></div><span>›</span></div></div>`,
+
+profile: () => `${top('cab')}<div class="pad"><h1 class="h1">Ваши данные</h1>
+  <label class="field"><span>Имя — его видят друзья</span><input value="${esc(S.name)}"></label>
+  <label class="field"><span>Телефон для входа</span><input value="+7 916 123-45-12" disabled></label><p class="hint" style="text-align:left;margin:-8px 0 14px">Сменили номер? Напишите в поддержку</p>
+  <label class="field"><span>Почта — для писем о скидке</span><input value="andrey@mail.ru"></label>
+  <label class="chk"><input type="checkbox" checked><span>Показывать мое имя друзьям на странице приглашения</span></label>
+  <label class="chk"><input type="checkbox" checked><span>Получать новости и предложения Magssory</span></label>
+  <button class="btn ghost" data-go="landing">Выйти из кабинета</button><button class="btn ghost" style="border-color:#b42318;color:#b42318" data-sheet="leave">Выйти из программы</button>
+  <p class="hint">Промокоды перестанут работать, накопленная скидка сгорит.</p></div>`,
+
+invite: () => `<div class="top"><span class="logo">MAGSSORY</span><span></span></div><div class="pad"><p class="cap">ВАМ РЕКОМЕНДУЕТ</p><h1 class="h1">${esc(S.name)} пользуется Magssory и советует вам</h1>
+  <div class="hero" style="padding:20px">${rings}<div class="big" style="position:relative">−10%</div><p style="margin:0">на ваш первый заказ на magssory.com. Скидка применится в корзине сама — ничего вводить не нужно.</p></div>
+  <p class="hint" style="text-align:left;margin-top:-8px">Заказ от 3 000 ₽ · только на первый заказ</p><button class="btn blue" style="margin-top:14px" data-go="cart" data-cart="ok">Выбрать товары со скидкой 10%</button>
+  <h2 class="h2">Что выбирают чаще всего</h2><div class="prod">${goods.map(g => `<div>${pic(g[0])}<div>${g[1]}</div><div><span class="old">${rub(g[2])}</span><b>${rub(Math.round(g[2] * .9))}</b></div></div>`).join('')}</div>
+  <button class="btn ghost" style="margin-top:14px" data-go="cart" data-cart="ok">Перейти в каталог Magssory</button>
+  <div class="card" style="margin-top:20px"><p style="margin:0 0 8px">Покупаете с другого устройства? Введите промокод в корзине на magssory.com</p><div class="code">${FCODE}<button data-copy="${FCODE}">Скопировать</button></div></div>
+  <div class="card dark"><b>После покупки вы тоже сможете вступить в программу</b><p style="color:#cfcfcf;margin:6px 0 0">Делитесь своим промокодом и получайте до 20% на свои следующие заказы.</p></div></div>`,
+
+cart: () => {
+  const c = cases[S.cart], price = c.price || 7990, d = c.ok ? Math.round(price * c.pct / 100) : 0;
+  return `<div class="site"><div class="top" style="background:#fff;border-bottom:1px solid #eee"><span class="logo">MAGSSORY</span><span>Корзина</span></div><div class="pad">
+  <p class="hint" style="text-align:left;margin:4px 0 12px">Экран сайта magssory.com: меняются только тексты под полем промокода</p>
+  <div class="card" style="background:#fff;display:flex;gap:12px;align-items:center">${'<div style="width:64px;flex:none">' + pic(c.price ? 'puck' : 'stand') + '</div>'}<div style="flex:1">${c.price ? 'Зарядка Qi2 MagSafe' : 'Станция 3 в 1 Qi2'} × 1</div><b>${rub(price)}</b></div>
+  <div class="card" style="background:#fff"><span style="font-size:13px;color:#555">Промокод</span><div style="display:flex;justify-content:space-between;align-items:center;border:1.5px solid ${c.ok ? '#2d5fff' : '#dcdcdc'};border-radius:12px;padding:12px;margin:6px 0"><b>${c.code}</b><span class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✕'}</span></div><p class="${c.ok ? 'ok' : 'bad'}" style="margin:0;font-size:14px">${c.msg()}</p></div>
+  <div class="row"><span>Скидка</span><b>${d ? '−' + rub(d) : '0 ₽'}</b></div><div class="row" style="border:0"><span>Итого</span><b style="font-size:20px">${rub(price - d)}</b></div>
+  <button class="btn" data-go="paid">Оформить и оплатить</button></div></div>`;
+},
+
+paid: () => {
+  const owner = S.cart === 'owner' && lv() > 0, fr = cases[S.cart].ok && !owner;
+  return `<div class="site"><div class="top" style="background:#fff;border-bottom:1px solid #eee"><span class="logo">MAGSSORY</span><span></span></div><div class="pad"><h1 class="h1">Заказ № 48213 оплачен</h1><p class="lead">Спасибо! Пришлем SMS, когда заказ будет в пути.</p>
+  ${fr ? `<div class="card"><p class="cap">ЧТО ДАЛЬШЕ В ПРОГРАММЕ</p><p style="margin:0">У пригласившего покупка появится со статусом «Ждет», а на следующий день его скидка вырастет на ступень.</p></div><button class="btn ghost" data-go="friends">Как это видит ${esc(S.name)} →</button><button class="btn" data-go="sms">Через 3 дня: заказ доставлен →</button>` : ''}
+  ${owner ? `<div class="card"><p class="cap">ПРОГРАММА</p><p style="margin:0">Скидка ${lv()}% использована. Начался новый цикл — промокоды остались прежними.</p></div><button class="btn" data-go="cab" data-lv="0">Вернуться в кабинет</button>` : ''}
+  ${!fr && !owner ? `<button class="btn" data-go="cart">Вернуться в корзину</button>` : ''}</div></div>`;
+},
+
+sms: () => `<div class="lock"><div class="t">10:24</div><div class="d">четверг, 28 ноября</div>
+  <div class="bub" data-go="landing"><small>SMS · Magssory</small>Magssory: заказ у вас. Получите промокод для друзей mgs.ru/j</div>
+  <div class="bub" data-go="landing"><small>Почта · Magssory</small><b>Ольга, заказ у вас. Вступайте в «${NAME}»</b><br>Друзьям −10%, вам до 20% на следующие заказы</div>
+  <p class="hint" style="color:#999;margin-top:24px">Нажмите на сообщение — откроется страница программы, вступление такое же, как у пригласившего.</p></div>`,
+
+garage: () => `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ГАРАЖ ГАДЖЕТОВ</p><h1 class="h1">Ваша экосистема</h1>
+  <div class="card dark"><p class="cap">ОСНОВНОЕ УСТРОЙСТВО</p><b style="font-size:17px">iPhone 16 Pro</b><p style="color:#aaa;margin:4px 0 0">4 аксессуара Magssory · экосистема собрана на 60%</p><div style="height:6px;background:#333;border-radius:3px;margin-top:12px"><div style="width:60%;height:100%;background:#2d5fff;border-radius:3px"></div></div></div>
+  <h2 class="h2">Мои устройства</h2><div class="prod">${goods.slice(0,3).map(g => `<div>${pic(g[0])}${g[1]}</div>`).join('')}<div style="border:1.5px dashed #ccc;border-radius:14px;display:grid;place-items:center;min-height:100px;color:#777">+ Добавить</div></div>
+  <h2 class="h2">Мои сетапы</h2><div class="card"><b>Рабочий стол</b><p style="margin:4px 0 10px;color:#555">Станция 3 в 1 · Кардхолдер Find My</p><span class="tag">Поделиться сетапом</span><span class="tag c">2 друга купили</span></div>
+  <div class="card"><b>Автомобиль</b><p style="margin:4px 0 0;color:#555">Автодержатель Qi2 · Зарядка Qi2 MagSafe</p></div>
+  <h2 class="h2">Следующий шаг</h2><div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:70px;flex:none">${pic('car')}</div><div>Для вашего сценария «В дороге» не хватает автодержателя — со скидкой 15%</div></div></div>`,
+
+perks: () => `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ПРИВИЛЕГИИ</p><h1 class="h1">Больше, чем скидка</h1><p class="lead">Привилегии открываются вместе с вашим вкладом в сообщество.</p>
+  ${[['Ранний доступ к новинкам','Покупка за 48 часов до старта продаж','Открыто'],['Персональная гравировка','Бесплатное нанесение на один аксессуар в год','Открыто'],['Тест-драйв прототипов','Новые устройства до выпуска в обмен на отзыв','От 3 друзей'],['Закрытые встречи','Товарный комитет и встречи с командой Magssory','От 5 друзей'],['Приоритетная поддержка','Ответ в течение часа, замена без очереди','От 5 друзей']].map((p, i) => `<div class="card ${i < 2 ? '' : ''}" style="display:flex;justify-content:space-between;gap:10px"><div><b>${p[0]}</b><p style="margin:4px 0 0;color:#555;font-size:14px">${p[1]}</p></div><span class="st ${i < 2 ? 'ok' : 'wait'}">${p[2]}</span></div>`).join('')}</div>`,
+
+club88: () => `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ВАШ КАБИНЕТ</p>
+  <div class="card" style="background:#0b0b0c;color:#fff;border-color:#0b0b0c;position:relative;overflow:hidden;padding:22px">${rings.replace('class="rings"','class="rings" style="position:absolute;right:-90px;top:-80px;width:260px;opacity:.6"')}<p class="cap" style="color:#8fa8ff;position:relative">ВЫ УЧАСТНИК</p><div style="font:700 40px/1 Unbounded;position:relative">Клуб 88</div><p style="color:#cfcfcf;position:relative">Закрытый клуб для ценителей технологий. Членский номер № 027</p></div>
+  <h2 class="h2">Ваш персональный менеджер</h2><div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:48px;height:48px;border-radius:50%;background:#161616;color:#fff;display:grid;place-items:center;flex:none">МА</div><div><b>Мария</b><p style="margin:2px 0 0;color:#555">Ответит в течение 15 минут</p></div></div>
+  <button class="btn">Связаться с менеджером</button>
+  <h2 class="h2">Сервисы клуба</h2>${['Настройка и перенос данных между устройствами','Подбор и персонализация подарков','Выезд мастера на дом','Закрытые встречи и товарный комитет'].map(s => `<div class="row"><span>${s}</span><span>›</span></div>`).join('')}</div>`,
+};
+
+const cases = {
+  ok:{label:'Друг, первый заказ',code:FCODE,ok:true,pct:10,msg:() => S.name === USER ? 'Скидка 10% по рекомендации Андрея' : 'Скидка 10% по рекомендации друга'},
+  min:{label:'Сумма меньше 3 000 ₽',code:FCODE,ok:false,price:1790,msg:() => 'Добавьте товаров еще на 1 210 ₽ — и скидка 10% применится'},
+  repeat:{label:'Уже покупал на сайте',code:FCODE,ok:false,msg:() => 'Этот промокод дает скидку только на первый заказ на magssory.com'},
+  ownf:{label:'Владелец ввел код для друзей',code:FCODE,ok:false,msg:() => 'Это ваш промокод для друзей. Для своей скидки введите личный промокод из кабинета'},
+  owner:{label:'Владелец, личный промокод',code:PCODE,get ok(){return lv() > 0},get pct(){return lv()},msg:() => lv() > 0 ? `Ваша скидка по программе — ${lv()}%` : 'Ваша скидка пока 0% — она появится, когда друг купит по вашему промокоду'},
+  alien:{label:'Чужой личный промокод',code:PCODE,ok:false,msg:() => 'Этот промокод личный: он действует только для владельца'},
+  off:{label:'Промокод отключен',code:FCODE,ok:false,msg:() => 'Этот промокод больше не действует'},
+};
+
+const sheets = {
+  share: () => `<div><h2 class="h2" style="margin-top:0">Отправьте промокод другу</h2><p class="lead">Друг откроет ссылку и увидит: «${esc(S.name)} рекомендует Magssory» и скидку 10% на первый заказ.</p><p class="cap">ТЕКСТ СООБЩЕНИЯ — МОЖНО ИЗМЕНИТЬ</p><textarea>Пользуюсь Magssory и рекомендую. По моей ссылке скидка 10% на первый заказ: ${DOMAIN}/r/${FCODE}</textarea><button class="btn" style="margin-top:12px" data-toast="Откроется меню телефона: Max, Telegram, WhatsApp, SMS">Выбрать мессенджер</button><div class="two"><button class="btn ghost" data-copy="https://${DOMAIN}/r/${FCODE}">Скопировать ссылку</button><button class="btn ghost" data-go="qr">Показать QR-код</button></div><button class="btn white" data-close style="margin-top:8px">Закрыть</button></div>`,
+  leave: () => `<div><h2 class="h2" style="margin-top:0">Выйти из программы?</h2><p class="lead">Промокоды перестанут работать, накопленная скидка ${lv()}% сгорит. Вернуться можно, но копить придется заново.</p><button class="btn" data-close>Остаться</button><button class="btn ghost" style="border-color:#b42318;color:#b42318" data-go="landing">Выйти</button></div>`,
+};
+
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; scr.appendChild(d); setTimeout(() => d.remove(), 1800); }
+
+function renderMap() {
+  const m = document.getElementById('map');
+  const n = notes[S.cur] || ['', ''];
+  m.innerHTML = `<p class="brand">MAGSSORY</p><small>Кликабельный прототип MVP · «${NAME}» · Этап 2, договор № 26/019-Д</small><div class="mob"><p style="margin:0 0 4px"><b>${n[0]}</b></p><p style="margin:0;color:var(--mute);font-size:14px">${n[1]}</p>${controls()}</div>` +
+    screens.map(g => `<p class="grp">${g[0]}</p><nav class="map">${g[1].map(s => `<a href="#${s[0]}" class="${S.cur === s[0] ? 'on' : ''}"><i>${s[1]}</i>${s[2]}</a>`).join('')}</nav>`).join('') +
+    `<p class="grp">Сценарии</p><nav class="map"><a href="#landing"><i>▶</i>Участник: вступление и кабинет</a><a href="#invite"><i>▶</i>Друг: ссылка, покупка, SMS</a></nav>`;
+}
+function controls() {
+  let ctl = '';
+  if (['cab','welcome','paid','profile'].includes(S.cur) || (S.cur === 'cart' && S.cart === 'owner')) ctl = `<div class="ctl"><p class="grp" style="margin-top:0">Уровень скидки участника</p><div class="seg">${LV.map((v, i) => `<button class="${S.lv === i ? 'on' : ''}" data-setlv="${i}">${v}%</button>`).join('')}</div></div>`;
+  if (S.cur === 'cart') ctl += `<div class="ctl"><p class="grp" style="margin-top:0">Случай в корзине</p><div class="seg">${Object.entries(cases).map(([k, c]) => `<button class="${S.cart === k ? 'on' : ''}" data-setcart="${k}">${c.label}</button>`).join('')}</div></div>`;
+  return ctl;
+}
+function renderNote() {
+  const n = notes[S.cur] || ['', '', [], 1], el = document.getElementById('note'), ctl = controls();
+  el.innerHTML = `<h3>${n[0]}</h3><p>${n[1]}</p><div>${n[2].map(r => `<span class="tag ${n[3] ? '' : 'c'}">${r}</span>`).join('')}</div>${n[3] ? '<p style="margin-top:10px;font-size:13px">Релиз 1 — запуск пилота</p>' : '<p style="margin-top:10px;font-size:13px">Развитие после пилота, без интерактива</p>'}${ctl}`;
+}
+function render() {
+  const now = new Date();
+  scr.innerHTML = `<div class="sb"><span>${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}</span><span>5G ▮▮▮</span></div><div class="view" id="view">${(V[S.cur] || V.landing)()}</div>` + (S.sheet ? `<div class="sheet" data-close>${sheets[S.sheet]()}</div>` : '');
+  renderMap(); renderNote(); after();
+}
+function after() {
+  const q = document.getElementById('qrbox');
+  if (q) { try { const qr = qrcode(0, 'M'); qr.addData(`https://${DOMAIN}/r/${FCODE}`); qr.make(); q.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 0, scalable: true }); } catch (e) { q.textContent = 'QR-код'; } }
+  const o = scr.querySelectorAll('[data-otp]');
+  if (o.length) { o[0].focus(); o.forEach((inp, i) => inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 1); if (inp.value && o[i + 1]) o[i + 1].focus(); if ([...o].every(x => x.value)) setTimeout(() => go('join-name'), 250); })); let t = 42; const tm = document.getElementById('tm'); const iv = setInterval(() => { if (!document.body.contains(tm)) return clearInterval(iv); t--; tm.textContent = t > 0 ? `Отправить код снова через 0:${String(t).padStart(2, '0')}` : 'Отправить код снова'; if (t <= 0) clearInterval(iv); }, 1000); }
+  const r = document.getElementById('rules'); if (r) r.addEventListener('change', () => { S.rules = r.checked; document.getElementById('joinBtn').disabled = !r.checked; });
+  const nm = document.getElementById('nm'); if (nm) nm.addEventListener('input', () => { S.name = nm.value.trim() || USER; });
+}
+function go(id) { S.sheet = null; if (location.hash !== '#' + id) location.hash = id; else { S.cur = id; render(); } }
+function fromHash() { const h = location.hash.slice(1); if (h === 'share') { S.cur = 'cab'; S.sheet = 'share'; } else { S.cur = V[h] ? h : 'landing'; S.sheet = null; } render(); const v = document.getElementById('view'); if (v) v.scrollTop = 0; document.querySelector('.side#map')?.classList.remove('open'); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-copy],[data-sheet],[data-close],[data-toast],[data-tab],[data-setlv],[data-setcart]');
+  if (!t) return;
+  if (t.hasAttribute('data-close') && t.classList.contains('sheet') && e.target !== t) return;
+  if (t.dataset.copy) { try { navigator.clipboard.writeText(t.dataset.copy).catch(() => {}); } catch (x) {} toast('Скопировано'); return; }
+  if (t.dataset.toast) { toast(t.dataset.toast); return; }
+  if (t.dataset.tab) { S.tab = t.dataset.tab; render(); return; }
+  if (t.dataset.setlv) { S.lv = +t.dataset.setlv; render(); return; }
+  if (t.dataset.setcart) { S.cart = t.dataset.setcart; render(); return; }
+  if (t.dataset.sheet) { S.sheet = t.dataset.sheet; render(); return; }
+  if (t.hasAttribute('data-close')) { S.sheet = null; render(); return; }
+  if (t.dataset.go) {
+    if (t.dataset.lv !== undefined) S.lv = +t.dataset.lv;
+    if (t.dataset.cart) S.cart = t.dataset.cart;
+    if (t.dataset.go === 'paid' && S.cart === 'owner' && lv() > 0) { S.paidLv = lv(); }
+    go(t.dataset.go);
+  }
+});
+window.addEventListener('hashchange', fromHash);
+document.getElementById('drawerBtn').addEventListener('click', () => document.getElementById('map').classList.toggle('open'));
+fromHash();
+}
+</script>
+</body>
+</html>
