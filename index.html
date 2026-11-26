@@ -100,6 +100,15 @@ textarea{width:100%;border:1.5px solid #dcdcdc;border-radius:14px;padding:12px;m
 .prod{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .prod div{font-size:13px}.prod svg{width:100%;height:auto;border-radius:14px;background:#f3f3f3;display:block;margin-bottom:6px}
 .old{color:#999;text-decoration:line-through;margin-right:6px}
+.orbit{position:relative;aspect-ratio:1;background:#0c0e13 radial-gradient(circle at 50% 50%,#1a2b5e 0,#0c0e13 62%);border-radius:24px;margin:0 0 12px;overflow:hidden}
+.orbit .ring{position:absolute;inset:16%;border:1px solid rgba(45,95,255,.5);border-radius:50%}.orbit .ring+.ring{inset:30%;border-color:rgba(45,95,255,.25)}
+.orbit .ph{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:.5;transform:translate(-50%,-50%);border-radius:16px;background:linear-gradient(160deg,#41558f,#10141d 70%);border:2px solid #6a7186;box-shadow:0 0 30px rgba(45,95,255,.35)}
+.node{position:absolute;width:18%;transform:translate(-50%,-50%);text-align:center}
+.node svg{width:100%;height:auto;border-radius:14px;background:#eef0f5;display:block;opacity:.3;outline:1.5px dashed #9aa0ad;outline-offset:-1.5px}
+.node.own svg{opacity:1;outline:2px solid #2d5fff;box-shadow:0 0 16px rgba(45,95,255,.6)}
+.node span{display:block;font-size:10px;color:#cfd3dc;margin-top:3px;white-space:nowrap}
+.node b{position:absolute;right:-5px;top:-5px;width:17px;height:17px;border-radius:50%;background:#2d5fff;color:#fff;font-size:10px;display:grid;place-items:center}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}.path div{background:#f3f3f3;border-radius:12px;padding:8px 6px;font-size:11px;line-height:1.25;color:#555}.path b{display:block;font:700 14px Unbounded,sans-serif;color:#161616;margin-bottom:2px}
 .g3{grid-template-columns:repeat(3,1fr)}.in{font-size:11px;color:#2d5fff}.miss svg{opacity:.3;outline:1.5px dashed #bbb;outline-offset:-1.5px}.miss .in{color:#777}
 .prog{height:6px;background:#e6e6e6;border-radius:3px;margin-top:10px}.prog i{display:block;height:100%;background:#2d5fff;border-radius:3px}
 .nolist{margin:0;padding:0;list-style:none}.nolist li{padding:7px 0 7px 26px;position:relative;border-bottom:1px solid #eee}.nolist li:last-child{border:0}.nolist li::before{content:"";position:absolute;left:2px;top:17px;width:14px;height:2px;background:#161616}
@@ -251,6 +260,7 @@ friends: () => {
   const f = { all: all, wait: all.filter(x => x[1] === 'wait'), ok: all.filter(x => x[1] === 'ok'), no: all.filter(x => x[1] === 'no') };
   const t = [['all','Все'],['wait','Ждут'],['ok','Засчитаны'],['no','Не засчитаны']];
   return `${top('cab')}<div class="pad"><h1 class="h1">Кто купил по вашему промокоду</h1><p class="lead">Мы не показываем имена, товары и суммы покупок ваших друзей.</p>
+  <div class="path">${['Переход по ссылке','Заказ оплачен','Засчитано назавтра','14 дней без возврата'].map((t, i) => `<div><b>${i + 1}</b>${t}</div>`).join('')}</div>
   <div class="tabs">${t.map(x => `<button class="${S.tab === x[0] ? 'on' : ''}" data-tab="${x[0]}">${x[1]} · ${f[x[0]].length}</button>`).join('')}</div>
   ${f[S.tab].map(x => `<div class="row"><div><b>${x[0]}</b><p style="margin:4px 0 0;font-size:14px;color:#555">${x[3]}</p>${x[1] === 'no' ? '<button class="link" style="font-size:14px" data-toast="Откроется канал поддержки Magssory">Написать в поддержку</button>' : ''}</div><span class="st ${x[1]}">${x[2]}</span></div>`).join('')}
   <p class="hint" style="text-align:left;margin-top:14px">Если друг вернет заказ в течение 14 дней после получения, покупка не засчитается и скидка снизится на ступень.</p></div>`;
@@ -304,9 +314,9 @@ sms: () => `<div class="lock"><div class="t">10:24</div><div class="d">четв�
 garage: () => {
   const own = [['case','Чехол'],['cable','Кабель'],['stand','Станция'],['card','Кардхолдер'],['car','Держатель'],['tag','Метка Geo']], miss = [['batt','Батарея'],['mat','Коврик']];
   const sets = [['Рабочий стол','Станция · Кабель · Кардхолдер','3 из 4',75],['В машине','Держатель · Чехол · Кабель','3 из 4',75],['В поездке','Метка Geo · Кардхолдер','2 из 3',67]];
-  return `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ГАРАЖ ГАДЖЕТОВ · MAGSSORY ID MG-202600001</p><h1 class="h1">Экосистема ваших устройств</h1>
-  <div class="card dark"><p class="cap">СИСТЕМА СОБРАНА НА</p><div class="big">75%</div><p style="color:#aaa;margin:0">6 из 8 устройств · основное устройство iPhone 16 Pro</p><div class="prog" style="background:#333"><i style="width:75%"></i></div></div>
-  <h2 class="h2">Мои устройства</h2><div class="prod g3">${own.map(d => `<div>${pic(d[0])}<div>${d[1]}</div><span class="in">В сетапе</span></div>`).join('')}${miss.map(d => `<div class="miss">${pic(d[0])}<div>${d[1]}</div><span class="in">+ следующий шаг</span></div>`).join('')}</div>
+  return `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ГАРАЖ ГАДЖЕТОВ · MAGSSORY ID MG-202600001</p><h1 class="h1">Экосистема ваших устройств</h1><p class="lead">Ваша система вокруг iPhone 16 Pro. Подсвечено то, что уже у вас; пунктиром — то, что ее достроит.</p>
+  <div class="orbit"><div class="ring"></div><div class="ring"></div><div class="ph"></div>${[...own.map(d => [...d, 1]), ...miss.map(d => [...d, 0])].map((d, i, all) => { const a = i / all.length * 2 * Math.PI - Math.PI / 2; return `<div class="node ${d[2] ? 'own' : ''}" style="left:${(50 + 34 * Math.cos(a)).toFixed(1)}%;top:${(48 + 34 * Math.sin(a)).toFixed(1)}%">${pic(d[0])}<span>${d[1]}</span>${d[2] ? '<b>✓</b>' : ''}</div>`; }).join('')}</div>
+  <div class="card dark"><p class="cap">СИСТЕМА СОБРАНА НА</p><div class="big">75%</div><p style="color:#aaa;margin:0">6 из 8 устройств</p><div class="prog" style="background:#333"><i style="width:75%"></i></div></div>
   <h2 class="h2">Мои сетапы</h2>${sets.map((x, i) => `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>${x[0]}</b><span style="color:#777;font-size:13px;white-space:nowrap">${x[2]} устройств</span></div><p style="margin:4px 0 0;color:#555">${x[1]}</p><div class="prog"><i style="width:${x[3]}%"></i></div>${i === 0 ? '<p style="margin:12px 0 0"><span class="tag">Поделиться сетапом</span><span class="tag c">2 друга собрали такой же</span></p>' : ''}</div>`).join('')}
   <h2 class="h2">Следующий шаг</h2><div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:70px;flex:none">${pic('batt')}</div><div>Для сетапа «В поездке» не хватает батареи — с вашим уровнем амбассадора на 15% выгоднее</div></div></div>`;
 },
