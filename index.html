@@ -100,6 +100,9 @@ textarea{width:100%;border:1.5px solid #dcdcdc;border-radius:14px;padding:12px;m
 .prod{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .prod div{font-size:13px}.prod svg{width:100%;height:auto;border-radius:14px;background:#f3f3f3;display:block;margin-bottom:6px}
 .old{color:#999;text-decoration:line-through;margin-right:6px}
+.g3{grid-template-columns:repeat(3,1fr)}.in{font-size:11px;color:#2d5fff}.miss svg{opacity:.3;outline:1.5px dashed #bbb;outline-offset:-1.5px}.miss .in{color:#777}
+.prog{height:6px;background:#e6e6e6;border-radius:3px;margin-top:10px}.prog i{display:block;height:100%;background:#2d5fff;border-radius:3px}
+.nolist{margin:0;padding:0;list-style:none}.nolist li{padding:7px 0 7px 26px;position:relative;border-bottom:1px solid #eee}.nolist li:last-child{border:0}.nolist li::before{content:"";position:absolute;left:2px;top:17px;width:14px;height:2px;background:#161616}
 .toast{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:#161616;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;white-space:nowrap}
 .hero{position:relative;background:#161616;color:#fff;border-radius:24px;padding:22px 20px 24px;overflow:hidden;margin:0 0 20px}
 .hero svg.rings{position:absolute;right:-70px;top:-60px;width:240px;opacity:.9}
@@ -143,7 +146,7 @@ const S = { lv: 2, cart: 'ok', name: USER, rules: false, tab: 'all', sheet: null
 const screens = [
   ['Участник', [['landing','L1','Страница программы'],['join-phone','J1','Вступление: телефон'],['join-code','J2','Вступление: код из SMS'],['join-name','J3','Вступление: имя и согласия'],['welcome','J4','Промокод получен'],['cab','C1','Кабинет'],['share','C3','Поделиться'],['qr','C4','QR-код'],['friends','C5','Покупки друзей'],['history','C6','История скидки'],['profile','C7','Профиль']]],
   ['Друг', [['invite','F2','Страница приглашения'],['cart','F3','Корзина magssory.com'],['paid','F3+','Заказ оплачен'],['sms','F4','SMS после доставки']]],
-  ['Вне MVP · концепты', [['garage','К1','Гараж гаджетов'],['perks','К2','Витрина привилегий'],['club88','К3','Клуб «88» в кабинете']]],
+  ['Вне MVP · концепты', [['garage','К1','Гараж гаджетов'],['setup-page','К2','Страница сетапа'],['perks','К3','Витрина привилегий'],['club88','К4','Клуб «88» в кабинете']]],
 ];
 const notes = {
   landing:['Страница программы','Лендинг для всех покупателей: зачем вступать, как растет скидка, анонс «Гаража гаджетов», ответы на вопросы. Сюда ведут SMS после доставки, меню сайта и ссылки из соцсетей.',['FR-PAGE-01','FR-PAGE-03'],1],
@@ -161,7 +164,8 @@ const notes = {
   cart:['Корзина сайта','Это стандартная корзина magssory.com — ее не перерисовываем, меняются только тексты под полем промокода. Выберите случай на панели справа.',['INT-13','BR-11','BR-12'],1],
   paid:['Заказ оплачен','Покупка друга появится у участника со статусом «Ждет», на следующий день уровень вырастет. Если оплатил сам участник личным промокодом — начнется новый цикл.',['FR-LVL-01','FR-LVL-02','FR-LVL-04'],1],
   sms:['SMS после доставки','Каждый новый покупатель сайта, в том числе друг, получает приглашение в программу после доставки первого заказа. Нажмите на SMS.',['FR-JOIN-02','FR-NTF-10'],1],
-  garage:['Гараж гаджетов','Концепт развития программы: устройства участника и его сетапы — наборы под жизненные сценарии, которыми можно поделиться вместо промокода.',['вне MVP'],0],
+  garage:['Гараж гаджетов','Концепт развития программы: экосистема устройств участника. Купленное подсвечено, недостающее подсказывает следующий шаг. Сетапы под сценарии — стол, машина, поездка.',['вне MVP'],0],
+  'setup-page':['Страница сетапа','Концепт: что видит друг, когда участник делится не промокодом, а своим сетапом — набор под сценарий, личный опыт и скидка 10% на весь набор в один клик.',['вне MVP'],0],
   perks:['Витрина привилегий','Концепт: привилегии участников помимо скидки — ранний доступ, гравировка, закрытые встречи.',['вне MVP'],0],
   club88:['Клуб «88» в кабинете','Концепт: плашка закрытого клуба в кабинете для его участников — персональный менеджер и сервисы клуба. Клуб «88» — отдельный продукт, здесь только вход в него.',['вне MVP'],0],
 };
@@ -177,7 +181,12 @@ const pic = (k) => {
   const p = { puck:'<circle cx="60" cy="50" r="26" fill="#161616"/><circle cx="60" cy="50" r="14" fill="none" stroke="#2d5fff" stroke-width="3"/>',
     stand:'<rect x="40" y="18" width="40" height="52" rx="8" fill="#161616"/><circle cx="60" cy="40" r="10" fill="none" stroke="#2d5fff" stroke-width="3"/><rect x="34" y="72" width="52" height="8" rx="4" fill="#9a9a9a"/>',
     card:'<rect x="32" y="22" width="56" height="40" rx="8" fill="#161616"/><rect x="40" y="30" width="22" height="4" rx="2" fill="#2d5fff"/>',
-    car:'<rect x="44" y="20" width="32" height="44" rx="7" fill="#161616"/><path d="M60 64v14M48 80h24" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round"/>' }[k];
+    car:'<rect x="44" y="20" width="32" height="44" rx="7" fill="#161616"/><path d="M60 64v14M48 80h24" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round"/>',
+    case:'<rect x="40" y="14" width="40" height="68" rx="9" fill="#161616"/><circle cx="60" cy="50" r="13" fill="none" stroke="#2d5fff" stroke-width="3"/><rect x="46" y="20" width="12" height="12" rx="4" fill="#3a3a3a"/>',
+    cable:'<path d="M34 30c30 0 22 36 52 36" fill="none" stroke="#161616" stroke-width="6" stroke-linecap="round"/><rect x="24" y="24" width="14" height="12" rx="3" fill="#2d5fff"/><rect x="82" y="60" width="14" height="12" rx="3" fill="#2d5fff"/>',
+    tag:'<circle cx="60" cy="48" r="24" fill="#161616"/><circle cx="60" cy="50" r="6" fill="#2d5fff"/><circle cx="60" cy="31" r="3.5" fill="#f3f3f3"/>',
+    batt:'<rect x="36" y="22" width="48" height="52" rx="9" fill="#161616"/><rect x="46" y="58" width="6" height="6" rx="3" fill="#2d5fff"/><rect x="56" y="58" width="6" height="6" rx="3" fill="#2d5fff"/><rect x="66" y="58" width="6" height="6" rx="3" fill="#555"/>',
+    mat:'<rect x="22" y="34" width="76" height="34" rx="8" fill="#161616"/><circle cx="76" cy="51" r="9" fill="none" stroke="#2d5fff" stroke-width="3"/>' }[k];
   return `<svg viewBox="0 0 120 96">${p}</svg>`;
 };
 const goods = [['puck','Зарядка Qi2 MagSafe',3990],['stand','Станция 3 в 1 Qi2',7990],['card','Кардхолдер Find My',5490],['car','Автодержатель Qi2',4990]];
@@ -192,13 +201,15 @@ landing: () => `${top('', '<button class="link" data-go="join-phone">Войти<
   <div class="num"><b>1</b><div>Вступите в программу и получите промокод для друзей.</div></div>
   <div class="num"><b>2</b><div>Поделитесь им — ссылкой, QR-кодом или просто продиктуйте.</div></div>
   <div class="num"><b>3</b><div>Друг получает 10% на первую покупку, а ваша скидка на следующий заказ растет на ступень.</div></div>
+  <h2 class="h2">Что делать не нужно</h2><div class="card"><ul class="nolist"><li>Вести блог и публиковать посты</li><li>Отмечать бренд в соцсетях</li><li>Уговаривать незнакомых людей</li><li>Выполнять план по приглашениям</li></ul><p style="margin:10px 0 0;color:#555;font-size:14px">Достаточно поделиться с тем, кому это правда пригодится. Не поделитесь — никаких обязательств.</p></div>
   <h2 class="h2">Скидка растет с каждым другом</h2>${steps(0)}
   <p class="hint" style="text-align:left">Скидка действует год на заказ от 3 000 ₽ на magssory.com. Использовали — копите заново, промокоды остаются прежними.</p>
-  <div class="card dark" style="margin-top:20px"><p class="cap">СКОРО</p><b style="font-family:Unbounded;font-size:17px">«Гараж гаджетов»</b><p style="color:#cfcfcf;margin:8px 0 0">Место, где вы соберете экосистему аксессуаров Magssory под свои сценарии. Ключи получат только участники программы.</p></div>
+  <div class="card dark" style="margin-top:20px"><p class="cap">СКОРО</p><b style="font-family:Unbounded,sans-serif;font-size:17px">«Гараж гаджетов»</b><p style="color:#cfcfcf;margin:8px 0 0">Место, где вы соберете экосистему аксессуаров Magssory под свои сценарии. Ключи получат только участники программы.</p></div>
   <h2 class="h2">Частые вопросы</h2><div class="faq">
   <details><summary>Купил на маркетплейсе — можно вступить?</summary><p>Да. Вступить может любой, а скидки действуют на заказы на magssory.com.</p></details>
   <details><summary>Когда вырастет моя скидка?</summary><p>На следующий день после того, как друг оплатит первый заказ по вашему промокоду.</p></details>
   <details><summary>Как использовать свою скидку?</summary><p>В кабинете нажмите «Использовать скидку на сайте» — личный промокод подставится в корзину сам.</p></details>
+  <details><summary>Что я узнаю о покупках друзей?</summary><p>Только то, что покупка состоялась, и ее статус. Имена, товары и суммы мы не показываем.</p></details>
   <details><summary>Что будет, если друг вернет заказ?</summary><p>Если возврат в течение 14 дней после получения, покупка не засчитается и скидка снизится на ступень.</p></details></div></div>`,
 
 'join-phone': () => `${top('landing')}<div class="pad">${bar(1)}<p class="cap">ШАГ 1 ИЗ 3</p><h1 class="h1">Вступление в программу</h1><p class="lead">Введите номер — пришлем код в SMS. По этому номеру вы будете входить в кабинет.</p>
@@ -223,8 +234,8 @@ welcome: () => `<div class="top"><span class="logo">MAGSSORY</span><span></span>
 cab: () => {
   const l = lv(), n = S.lv, cnt = [[0,0],[6,1],[12,2],[19,3]][n];
   const next = n === 0 ? 'Поделитесь промокодом — скидка появится, когда первый друг купит.' : n === 3 ? 'Скидка максимальная. Используйте ее — и следующие друзья начнут новый цикл.' : `Еще один друг — и скидка вырастет до ${LV[n + 1]}%.`;
-  return `<div class="top"><span class="logo">MAGSSORY</span><button class="link" style="color:#161616" data-go="profile">${esc(S.name)}</button></div><div class="pad">
-  <div class="card ${n ? 'dark' : ''}"><p class="cap">ВАША СКИДКА НА СЛЕДУЮЩИЙ ЗАКАЗ</p><div class="big">${l}%</div><p style="margin:0;${n ? 'color:#cfcfcf' : 'color:#555'}">${n ? 'Действует до 12.11.2027 на заказ <span class="nw">от 3 000 ₽</span>' : ''}</p>${steps(n)}<p style="margin:8px 0 0;font-size:14px;${n ? 'color:#cfcfcf' : 'color:#555'}">${next}</p>
+  return `<div class="top"><span class="logo">MAGSSORY</span><button class="link" style="color:#161616" data-go="profile">${esc(S.name)}</button></div><div class="pad"><p class="hint" style="text-align:left;margin:0 0 10px">Magssory ID · MG-202600001</p>
+  <div class="card ${n ? 'dark' : ''}"><p class="cap">ВАШ УРОВЕНЬ АМБАССАДОРА</p><div class="big">${l}%</div><p style="margin:0;${n ? 'color:#cfcfcf' : 'color:#555'}">${n ? 'Скидка на следующий заказ <span class="nw">от 3 000 ₽</span> · до 12.11.2027' : 'Скидка на следующий заказ'}</p>${steps(n)}<p style="margin:8px 0 0;font-size:14px;${n ? 'color:#cfcfcf' : 'color:#555'}">${next}</p>
   ${n ? `<div style="border-top:1px solid #333;margin-top:14px;padding-top:14px"><p class="cap">ВАШ ЛИЧНЫЙ ПРОМОКОД</p><div class="code">${PCODE}<button data-copy="${PCODE}">Скопировать</button></div><p style="font-size:13px;color:#aaa;margin:6px 0 14px">Только для ваших заказов. Друзьям отправляйте промокод для друзей.</p><button class="btn white" data-go="cart" data-cart="owner">Использовать скидку на сайте</button><p style="font-size:12px;color:#aaa;text-align:center;margin:8px 0 0">Откроем magssory.com — скидка применится в корзине сама</p></div>` : ''}</div>
   <p class="cap" style="margin-top:20px">ВАШ ПРОМОКОД ДЛЯ ДРУЗЕЙ</p><div class="card"><div class="code">${FCODE}<button data-copy="${FCODE}">Скопировать</button></div></div>
   <button class="btn" data-sheet="share">Отправить промокод другу</button><button class="btn ghost" data-go="qr">Показать QR-код</button>
@@ -252,6 +263,7 @@ history: () => `${top('cab')}<div class="pad"><h1 class="h1">Как меняла
 profile: () => `${top('cab')}<div class="pad"><h1 class="h1">Ваши данные</h1>
   <label class="field"><span>Имя — его видят друзья</span><input value="${esc(S.name)}"></label>
   <label class="field"><span>Телефон для входа</span><input value="+7 916 123-45-12" disabled></label><p class="hint" style="text-align:left;margin:-8px 0 14px">Сменили номер? Напишите в поддержку</p>
+  <label class="field"><span>Magssory ID — один для всех сервисов Magssory</span><input value="MG-202600001" disabled></label>
   <label class="field"><span>Почта — для писем о скидке</span><input value="andrey@mail.ru"></label>
   <label class="chk"><input type="checkbox" checked><span>Показывать мое имя друзьям на странице приглашения</span></label>
   <label class="chk"><input type="checkbox" checked><span>Получать новости и предложения Magssory</span></label>
@@ -289,18 +301,31 @@ sms: () => `<div class="lock"><div class="t">10:24</div><div class="d">четв�
   <div class="bub" data-go="landing"><small>Почта · Magssory</small><b>Ольга, заказ у вас. Вступайте в «${NAME}»</b><br>Друзьям −10%, вам до 20% на следующие заказы</div>
   <p class="hint" style="color:#999;margin-top:24px">Нажмите на сообщение — откроется страница программы, вступление такое же, как у пригласившего.</p></div>`,
 
-garage: () => `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ГАРАЖ ГАДЖЕТОВ</p><h1 class="h1">Ваша экосистема</h1>
-  <div class="card dark"><p class="cap">ОСНОВНОЕ УСТРОЙСТВО</p><b style="font-size:17px">iPhone 16 Pro</b><p style="color:#aaa;margin:4px 0 0">4 аксессуара Magssory · экосистема собрана на 60%</p><div style="height:6px;background:#333;border-radius:3px;margin-top:12px"><div style="width:60%;height:100%;background:#2d5fff;border-radius:3px"></div></div></div>
-  <h2 class="h2">Мои устройства</h2><div class="prod">${goods.slice(0,3).map(g => `<div>${pic(g[0])}${g[1]}</div>`).join('')}<div style="border:1.5px dashed #ccc;border-radius:14px;display:grid;place-items:center;min-height:100px;color:#777">+ Добавить</div></div>
-  <h2 class="h2">Мои сетапы</h2><div class="card"><b>Рабочий стол</b><p style="margin:4px 0 10px;color:#555">Станция 3 в 1 · Кардхолдер Find My</p><span class="tag">Поделиться сетапом</span><span class="tag c">2 друга купили</span></div>
-  <div class="card"><b>Автомобиль</b><p style="margin:4px 0 0;color:#555">Автодержатель Qi2 · Зарядка Qi2 MagSafe</p></div>
-  <h2 class="h2">Следующий шаг</h2><div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:70px;flex:none">${pic('car')}</div><div>Для вашего сценария «В дороге» не хватает автодержателя — со скидкой 15%</div></div></div>`,
+garage: () => {
+  const own = [['case','Чехол'],['cable','Кабель'],['stand','Станция'],['card','Кардхолдер'],['car','Держатель'],['tag','Метка Geo']], miss = [['batt','Батарея'],['mat','Коврик']];
+  const sets = [['Рабочий стол','Станция · Кабель · Кардхолдер','3 из 4',75],['В машине','Держатель · Чехол · Кабель','3 из 4',75],['В поездке','Метка Geo · Кардхолдер','2 из 3',67]];
+  return `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ГАРАЖ ГАДЖЕТОВ · MAGSSORY ID MG-202600001</p><h1 class="h1">Экосистема ваших устройств</h1>
+  <div class="card dark"><p class="cap">СИСТЕМА СОБРАНА НА</p><div class="big">75%</div><p style="color:#aaa;margin:0">6 из 8 устройств · основное устройство iPhone 16 Pro</p><div class="prog" style="background:#333"><i style="width:75%"></i></div></div>
+  <h2 class="h2">Мои устройства</h2><div class="prod g3">${own.map(d => `<div>${pic(d[0])}<div>${d[1]}</div><span class="in">В сетапе</span></div>`).join('')}${miss.map(d => `<div class="miss">${pic(d[0])}<div>${d[1]}</div><span class="in">+ следующий шаг</span></div>`).join('')}</div>
+  <h2 class="h2">Мои сетапы</h2>${sets.map((x, i) => `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>${x[0]}</b><span style="color:#777;font-size:13px;white-space:nowrap">${x[2]} устройств</span></div><p style="margin:4px 0 0;color:#555">${x[1]}</p><div class="prog"><i style="width:${x[3]}%"></i></div>${i === 0 ? '<p style="margin:12px 0 0"><span class="tag">Поделиться сетапом</span><span class="tag c">2 друга собрали такой же</span></p>' : ''}</div>`).join('')}
+  <h2 class="h2">Следующий шаг</h2><div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:70px;flex:none">${pic('batt')}</div><div>Для сетапа «В поездке» не хватает батареи — с вашим уровнем амбассадора на 15% выгоднее</div></div></div>`;
+},
+
+'setup-page': () => {
+  const kit = [['stand','Станция 3 в 1 Qi2',7990],['cable','Кабель USB-C 100 Вт',1490],['card','Кардхолдер Find My',5490],['mat','Коврик с зарядкой',2990]], sum = kit.reduce((a, k) => a + k[2], 0);
+  return `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span></span></div><div class="pad"><p class="cap">СЕТАП АНДРЕЯ</p><h1 class="h1">Рабочий стол, на котором все заряжено</h1><p class="lead">Андрей пользуется этим набором каждый день и советует его вам.</p>
+  <div class="hero" style="padding:18px 20px">${rings}<p class="cap" style="color:#8fa8ff;position:relative">ЧТО ВАЖНО АНДРЕЮ</p><b style="font:700 20px Unbounded,sans-serif;position:relative">Порядок</b><p style="margin:6px 0 0">Один провод на столе вместо четырех: станция заряжает телефон, часы и наушники, а кардхолдер находится через Локатор.</p></div>
+  <h2 class="h2" style="margin-top:4px">В этом сетапе</h2><div class="prod">${kit.map(g => `<div>${pic(g[0])}<div>${g[1]}</div><div><span class="old">${rub(g[2])}</span><b>${rub(Math.round(g[2] * .9))}</b></div></div>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><span>Весь набор со скидкой 10%</span><b class="nw"><span class="old">${rub(sum)}</span>${rub(Math.round(sum * .9))}</b></div>
+  <button class="btn blue" style="margin-top:14px">Собрать такой же сетап</button><button class="btn ghost">Выбрать только часть</button>
+  <p class="hint">Скидка 10% на первый заказ на magssory.com применится в корзине сама</p></div>`;
+},
 
 perks: () => `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ПРИВИЛЕГИИ</p><h1 class="h1">Больше, чем скидка</h1><p class="lead">Привилегии открываются вместе с вашим вкладом в сообщество.</p>
   ${[['Ранний доступ к новинкам','Покупка за 48 часов до старта продаж','Открыто'],['Персональная гравировка','Бесплатное нанесение на один аксессуар в год','Открыто'],['Тест-драйв прототипов','Новые устройства до выпуска в обмен на отзыв','От 3 друзей'],['Закрытые встречи','Товарный комитет и встречи с командой Magssory','От 5 друзей'],['Приоритетная поддержка','Ответ в течение часа, замена без очереди','От 5 друзей']].map((p, i) => `<div class="card ${i < 2 ? '' : ''}" style="display:flex;justify-content:space-between;gap:10px"><div><b>${p[0]}</b><p style="margin:4px 0 0;color:#555;font-size:14px">${p[1]}</p></div><span class="st ${i < 2 ? 'ok' : 'wait'}">${p[2]}</span></div>`).join('')}</div>`,
 
 club88: () => `<div class="concept">Концепт · вне MVP · статичный макет</div><div class="top"><span class="logo">MAGSSORY</span><span>Андрей</span></div><div class="pad"><p class="cap">ВАШ КАБИНЕТ</p>
-  <div class="card" style="background:#0b0b0c;color:#fff;border-color:#0b0b0c;position:relative;overflow:hidden;padding:22px">${rings.replace('class="rings"','class="rings" style="position:absolute;right:-90px;top:-80px;width:260px;opacity:.6"')}<p class="cap" style="color:#8fa8ff;position:relative">ВЫ УЧАСТНИК</p><div style="font:700 40px/1 Unbounded;position:relative">Клуб 88</div><p style="color:#cfcfcf;position:relative">Закрытый клуб для ценителей технологий. Членский номер № 027</p></div>
+  <div class="card" style="background:#0b0b0c;color:#fff;border-color:#0b0b0c;position:relative;overflow:hidden;padding:22px">${rings.replace('class="rings"','class="rings" style="position:absolute;right:-90px;top:-80px;width:260px;opacity:.6"')}<p class="cap" style="color:#8fa8ff;position:relative">ВЫ УЧАСТНИК</p><div style="font:700 40px/1 Unbounded,sans-serif;position:relative">Клуб 88</div><p style="color:#cfcfcf;position:relative">Закрытый клуб для ценителей технологий. Членский номер № 027</p></div>
   <h2 class="h2">Ваш персональный менеджер</h2><div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:48px;height:48px;border-radius:50%;background:#161616;color:#fff;display:grid;place-items:center;flex:none">МА</div><div><b>Мария</b><p style="margin:2px 0 0;color:#555">Ответит в течение 15 минут</p></div></div>
   <button class="btn">Связаться с менеджером</button>
   <h2 class="h2">Сервисы клуба</h2>${['Настройка и перенос данных между устройствами','Подбор и персонализация подарков','Выезд мастера на дом','Закрытые встречи и товарный комитет'].map(s => `<div class="row"><span>${s}</span><span>›</span></div>`).join('')}</div>`,
